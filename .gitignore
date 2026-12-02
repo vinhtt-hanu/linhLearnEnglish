@@ -1,6 +1,12 @@
-# Sách gốc và mọi bản cắt/ảnh trang từ sách KHÔNG đưa lên repo (bản quyền).
+# Bỏ qua bản scan PDF nguồn; chỉ đưa tài nguyên website đã chia vào repo.
 *.pdf
-assets/book/
+assets/book/*
+!assets/book/pages/
+!assets/book/lessons/
+assets/book/pages/*
+!assets/book/pages/*.webp
+assets/book/lessons/*
+!assets/book/lessons/*.pdf
 __pycache__/
 .venv/
 .DS_Store

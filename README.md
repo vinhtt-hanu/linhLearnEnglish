@@ -38,7 +38,7 @@ Mở `http://127.0.0.1:4173/#/book`. MP3 và tài liệu script cần kết nố
 ## Host miễn phí (chọn 1 cách)
 
 ### Cách 1 – Netlify Drop (nhanh nhất, không cần tài khoản Git)
-> Gói web cần `assets/book/` và `data/book-assets.js` để mở sẵn sách. Bản scan gốc ở thư mục gốc không cần triển khai; `.gitignore` bỏ qua bản gốc và giữ các PDF bài học đã chia trong `assets/book/lessons/`.
+> Gói web cần `assets/book/` và `data/book-assets.js` để mở sẵn sách. Repo chứa 428 ảnh trang WebP và 92 PDF bài học đã chia (tổng khoảng 230 MiB); `.gitignore` chỉ cho phép các tài nguyên này trong thư mục sách. Bản scan PDF nguồn ở thư mục gốc vẫn được bỏ qua và không cần triển khai.
 
 1. Vào https://app.netlify.com/drop
 2. Kéo thả **cả thư mục** `linhLearnEnglish` vào trang.
@@ -56,6 +56,8 @@ Trên GitHub: **Settings → Pages → Source: Deploy from a branch → `main` /
 
 ### Cách 3 – Cloudflare Pages / Vercel
 Tạo project mới từ repo GitHub ở trên, *Framework preset: None*, *Build command*: để trống, *Output directory*: `/`.
+
+Với Cloudflare đã liên kết Git, chọn nhánh production `main` và bật tự động triển khai. Tài nguyên sách nằm trong repo nên sẽ được deploy cùng website, không cần tải sách lên thủ công. Có thể đặt *Build command* thành `node scripts/check-book-assets.mjs` để dừng build nếu thiếu trang sách/PDF. Sau khi deploy, kiểm tra `/assets/book/pages/017.webp` trả về ảnh và `/assets/book/lessons/r0-13.pdf` mở được PDF.
 
 ## Thêm câu hỏi / từ vựng
 Tất cả nội dung nằm trong thư mục `data/`:
@@ -83,6 +85,7 @@ python3 -m venv .venv
 - `assets/book/pages/`: 428 ảnh WebP; trình đọc chỉ tải trang đang xem.
 - `assets/book/lessons/`: 92 PDF đã chia và nén, có thể tải riêng từng bài.
 - Sau khi sửa phạm vi trang, chạy lại script để đồng bộ tài nguyên. Nếu chỉ sửa nhãn, track hoặc liên kết bài luyện thì không cần tạo lại ảnh/PDF.
+- Trước khi commit, chạy `node scripts/check-book-assets.mjs`; sau `git add`, chạy thêm `node scripts/check-book-assets.mjs --tracked` để bảo đảm đủ ảnh/PDF sẽ có trong bản deploy từ Git. Mỗi file phải nhỏ hơn hoặc bằng 25 MiB.
 
 ## Làm bài ngay trên web
 
