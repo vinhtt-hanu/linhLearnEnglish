@@ -1,0 +1,7 @@
+# Sách gốc và mọi bản cắt/ảnh trang từ sách KHÔNG đưa lên repo (bản quyền).
+*.pdf
+assets/book/
+__pycache__/
+.venv/
+.DS_Store
+node_modules/
