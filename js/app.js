@@ -77,7 +77,7 @@ function home() {
   <div class="modules">
     <a class="mod m-read" href="#/practice/read"><div class="ico">${IMG.cast.rose}</div><div><div class="t">Đọc & Ngữ pháp</div><div class="s">Part 5 · 6 · 7 · Grammar · Vocabulary</div><div class="bar"><i style="width:${pct(rs.d, rs.t)}%"></i></div><div class="s">${rs.d}/${rs.t} câu</div></div></a>
     <a class="mod m-listen" href="#/practice/listen"><div class="ico">${IMG.cast.snow}</div><div><div class="t">Nghe</div><div class="s">Part 1 · 2 · 3 · 4 (máy đọc)</div><div class="bar"><i style="width:${pct(ls.d, ls.t)}%"></i></div><div class="s">${ls.d}/${ls.t} câu</div></div></a>
-    <a class="mod m-vocab" href="#/flash"><div class="ico">${IMG.cast.ponyPink}</div><div><div class="t">Từ vựng</div><div class="s">300 từ · flashcard</div><div class="s">${due ? `<b>${due}</b> thẻ cần ôn` : 'Học thẻ mới'}</div></div></a>
+    <a class="mod m-vocab" href="#/flash"><div class="ico">${IMG.cast.ponyPink}</div><div><div class="t">Từ vựng</div><div class="s">300 từ · flashcard</div><div class="s">${due ? `<b>${due}</b> thẻ đến hạn gợi ý` : 'Học / ôn bất kỳ lúc nào'}</div></div></a>
     <a class="mod m-book" href="#/book"><div class="ico">${IMG.cast.ponyMint}</div><div><div class="t">Học với sách</div><div class="s">${ROADMAP.length} mục có sẵn · PDF từng bài · phiếu trả lời</div></div></a>
     <a class="mod m-test" href="#/mock"><div class="ico">${IMG.cast.gold}</div><div><div class="t">Thi thử</div><div class="s">Đề trộn ngẫu nhiên, bấm giờ</div></div></a>
   </div>
@@ -477,15 +477,15 @@ function mock() {
 }
 
 /* ================= FLASHCARDS (SRS) ================= */
-function flash(deckId) {
-  if (deckId) return flashStudy(deckId);
+function flash(deckId, mode) {
+  if (deckId) return flashStudy(deckId, mode);
   const s = Store.get();
   const t = today();
   if (s.newDay.d !== t) { s.newDay = { d: t, n: 0 }; Store.save(); }
-  const newLeft = Math.max(0, s.settings.newPerDay - s.newDay.n);
   app.innerHTML = `<div class="side-char" style="width:130px">${IMG.cast.ponyBlue}</div><h1>🃏 Flashcard từ vựng</h1>
-  <p class="muted">Thẻ dùng thuật toán <b>lặp lại ngắt quãng</b> (kiểu Anki/SM-2): thẻ nhớ tốt sẽ hẹn ôn sau nhiều ngày, thẻ quên sẽ quay lại ngay. Hãy cố <b>tự nhớ nghĩa trước khi lật</b> – chính nỗ lực nhớ lại giúp ghi nhớ. Hôm nay còn <b>${newLeft}</b> thẻ mới (đổi trong Cài đặt ở trang chủ).</p>
-  <div class="row" style="margin-bottom:14px"><a class="btn pri" href="#/flash/all">▶ Ôn tất cả thẻ đến hạn (${totalDue()}) + thẻ mới</a><a class="btn" href="#/type/all">⌨️ Gõ từ (nhớ chủ động)</a></div>
+  <p class="muted">Thẻ dùng thuật toán <b>lặp lại ngắt quãng</b>: ưu tiên thẻ đến hạn, rồi thẻ mới. Lịch ôn và lộ trình chỉ là gợi ý; bạn luôn có thể học mọi bộ thẻ, ôn trước hạn hoặc học lại ngay.</p>
+  <p class="small muted">Hôm nay đã học ${s.newDay.n} thẻ mới · Mục tiêu gợi ý: ${s.settings.newPerDay} thẻ/ngày, không giới hạn số thẻ được học.</p>
+  <div class="row" style="margin-bottom:14px"><a class="btn pri" href="#/flash/all/recommended">▶ Phiên gợi ý (${totalDue()} thẻ đến hạn)</a><a class="btn" href="#/flash/all">Học / ôn toàn bộ</a><a class="btn" href="#/type/all">⌨️ Gõ từ (nhớ chủ động)</a></div>
   <div class="grid">${DECKS.map(d => { const c = srsCounts(d); return `<div class="tile"><div class="t">${esc(d.title)}</div>
     <div class="s">${c.total} từ · <span style="color:var(--pri)">${c.nw} mới</span> · <span style="color:var(--warn)">${c.due} đến hạn</span> · <span style="color:var(--ok)">${c.learned} đã học</span></div>
     <div class="bar" style="margin:8px 0"><i style="width:${pct(c.learned, c.total)}%"></i></div>
@@ -500,16 +500,23 @@ function flash(deckId) {
 }
 function cardsFor(deckId) {
   const decks = deckId === 'all' ? DECKS : DECKS.filter(d => d.id === deckId);
-  return decks.flatMap(d => d.cards.map(c => ({ id: d.id + '|' + c[0], w: c[0], pos: c[1], vi: c[2], ex: c[3] || '', deck: d.title })));
+  return decks.flatMap(d => d.cards.map(c => ({ ...(c[4] || {}), id: d.id + '|' + c[0], w: c[0], pos: c[1], vi: c[2], ex: c[3] || '', deck: d.title })));
 }
-function buildQueue(deckId) {
+function buildQueue(deckId, mode) {
   const s = Store.get(), t = today();
   if (s.newDay.d !== t) s.newDay = { d: t, n: 0 };
   const cards = cardsFor(deckId);
   const due = shuffle(cards.filter(c => s.srs[c.id] && s.srs[c.id].due <= t)); // interleave due cards
-  const newLeft = Math.max(0, s.settings.newPerDay - s.newDay.n);
-  const fresh = cards.filter(c => !s.srs[c.id]).slice(0, newLeft);
-  return [...due, ...fresh];
+  const fresh = cards.filter(c => !s.srs[c.id]);
+  const ahead = shuffle(cards.filter(c => s.srs[c.id] && s.srs[c.id].due > t));
+  if (mode === 'recommended') {
+    const batch = Math.max(1, Number(s.settings.newPerDay) || 20);
+    const newLeft = Math.max(0, batch - s.newDay.n);
+    const suggested = [...due, ...fresh.slice(0, newLeft)];
+    // Reaching the daily suggestion never prevents another session.
+    return suggested.length ? suggested : [...fresh, ...ahead].slice(0, batch);
+  }
+  return [...due, ...fresh, ...ahead];
 }
 function nextIvl(r, g) { // g: 0 again,1 hard,2 good,3 easy -> days
   r = r || { ivl: 0, ef: 2.5, reps: 0 };
@@ -522,6 +529,8 @@ function gradeCard(card, g) {
   const s = Store.get(), t = today();
   const isNew = !s.srs[card.id];
   const r = s.srs[card.id] || { ivl: 0, ef: 2.5, reps: 0, lapses: 0 };
+  // Extra successful practice before the due date must not inflate the interval.
+  if (!isNew && r.due > t && g > 0) { bumpActivity(1, 1); return; }
   const ivl = nextIvl(r, g);
   if (g === 0) { r.lapses++; r.reps = 0; r.ef = Math.max(1.3, r.ef - 0.2); }
   else { r.reps++; r.ef = Math.max(1.3, r.ef + (g === 1 ? -0.15 : g === 3 ? 0.15 : 0)); }
@@ -533,17 +542,26 @@ function gradeCard(card, g) {
 }
 const ivlLabel = d => d === 0 ? '<1 ngày' : d === 1 ? '1 ngày' : d < 30 ? d + ' ngày' : Math.round(d / 30) + ' tháng';
 
-function flashStudy(deckId) {
-  const queue = buildQueue(deckId);
+function flashStudy(deckId, mode) {
+  let queue = buildQueue(deckId, mode);
   let done = 0, again = 0;
-  const title = deckId === 'all' ? 'Tất cả bộ thẻ' : (DECKS.find(d => d.id === deckId) || {}).title;
+  const deckIndex = DECKS.findIndex(d => d.id === deckId);
+  const title = deckId === 'all' ? 'Tất cả bộ thẻ' : DECKS[deckIndex]?.title || 'Không tìm thấy bộ thẻ';
+  const nextDeck = deckIndex >= 0 ? DECKS[(deckIndex + 1) % DECKS.length] : null;
+  const restart = nextMode => { queue = buildQueue(deckId, nextMode); done = 0; again = 0; show(); };
   const show = () => {
     if (!queue.length) {
-      app.innerHTML = `<p><a href="#/flash">← Flashcard</a></p><div class="card"><h2 style="margin-top:0">🎉 Xong phiên ôn!</h2><p>Bạn đã ôn ${done} lượt thẻ${again ? `, quên ${again} lượt` : ''}. Quay lại vào ngày mai để ôn các thẻ đến hạn – đều đặn mỗi ngày quan trọng hơn học dồn.</p><a class="btn pri" href="#/flash">Về danh sách bộ thẻ</a></div>`;
+      const hasCards = cardsFor(deckId).length > 0;
+      app.innerHTML = `<p><a href="#/flash">← Flashcard</a></p><div class="card"><h2 style="margin-top:0">${hasCards ? '🎉 Xong phiên ôn!' : 'Không tìm thấy bộ thẻ'}</h2><p>Bạn đã ôn ${done} lượt thẻ${again ? `, quên ${again} lượt` : ''}. Bạn có thể tiếp tục học ngay; lịch ôn chỉ giúp chọn thứ tự ưu tiên.</p><div class="row">${hasCards ? '<button class="btn pri" id="flashContinue">Học tiếp phiên gợi ý</button><button class="btn" id="flashRepeat">Ôn lại cả bộ</button>' : ''}${nextDeck ? `<a class="btn" href="#/flash/${nextDeck.id}">Học bộ tiếp theo: ${esc(nextDeck.title)}</a>` : ''}${hasCards ? `<a class="btn" href="#/type/${deckId}">Gõ từ bộ này</a>` : ''}<a class="btn" href="#/flash">Chọn bộ thẻ khác</a></div></div>`;
+      if (hasCards) {
+        $('#flashContinue').onclick = () => restart('recommended');
+        $('#flashRepeat').onclick = () => restart();
+      }
       return;
     }
     const c = queue[0], r = Store.get().srs[c.id];
-    const exHtml = esc(c.ex).replace(new RegExp('\\b(' + c.w.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, Math.max(4, c.w.split(' ')[0].length - 2)) + '\\w*)', 'i'), '<b>$1</b>');
+    const exampleTerm = Vocabulary.example(c).target;
+    const exHtml = exampleTerm ? esc(c.ex).replace(esc(exampleTerm), `<b>${esc(exampleTerm)}</b>`) : esc(c.ex);
     app.innerHTML = `<p><a href="#/flash">← Flashcard</a> · ${esc(title)} · còn <b>${queue.length}</b> thẻ ${r ? '' : '<span class="pill">mới</span>'}</p>
     <div class="fc-wrap"><div class="fc" id="fc">
       <div class="face front"><div class="small muted">${esc(c.deck)}</div><div class="word">${esc(c.w)}</div><div class="pos">${esc(c.pos)}</div>
@@ -552,8 +570,8 @@ function flashStudy(deckId) {
         <button class="btn sm" id="sayEx" style="margin-top:10px">🔊 Nghe ví dụ</button></div>
     </div></div>
     <div class="grade hide" id="grade">
-      ${['Quên', 'Khó', 'Nhớ', 'Dễ'].map((t, g) => `<button class="btn ${g === 0 ? 'g-again' : g === 2 ? 'g-good' : ''}" data-g="${g}">${t}<small>${ivlLabel(nextIvl(r, g))} · ${g + 1}</small></button>`).join('')}
-    </div>`;
+      ${['Quên', 'Khó', 'Nhớ', 'Dễ'].map((t, g) => `<button class="btn ${g === 0 ? 'g-again' : g === 2 ? 'g-good' : ''}" data-g="${g}">${t}<small>${r?.due > today() && g > 0 ? 'Giữ lịch ôn' : ivlLabel(nextIvl(r, g))} · ${g + 1}</small></button>`).join('')}
+    </div>${r?.due > today() ? '<p class="small muted">Đang ôn trước hạn. Nếu vẫn nhớ, lịch ôn đã hẹn được giữ nguyên; nếu quên, thẻ sẽ được ôn lại sớm.</p>' : ''}`;
     const fc = $('#fc');
     const flip = () => { fc.classList.add('flip'); $('#grade').classList.remove('hide'); };
     fc.onclick = e => { if (e.target.tagName !== 'BUTTON') flip(); };
@@ -564,6 +582,7 @@ function flashStudy(deckId) {
     show.flip = flip;
   };
   const grade = g => {
+    if (!queue.length) return;
     const c = queue.shift(); gradeCard(c, g); done++;
     if (g === 0) { again++; queue.splice(Math.min(3, queue.length), 0, c); }
     show();
@@ -578,35 +597,47 @@ function flashStudy(deckId) {
 }
 
 /* typing mode: see Vietnamese meaning + example with gap -> type the English word */
-function typePage(deckId) {
-  const cards = shuffle(cardsFor(deckId || 'all'));
-  let i = 0, right = 0, answered = false;
-  const title = deckId === 'all' || !deckId ? 'Tất cả bộ thẻ' : (DECKS.find(d => d.id === deckId) || {}).title;
-  const norm = s => s.toLowerCase().replace(/[^a-z\s-]/g, '').replace(/\s+/g, ' ').trim();
+function typePage(deckId = 'all') {
+  let cards = shuffle(cardsFor(deckId));
+  let i = 0, right = 0, answered = false, missed = [];
+  const deckIndex = DECKS.findIndex(d => d.id === deckId);
+  const title = deckId === 'all' ? 'Tất cả bộ thẻ' : DECKS[deckIndex]?.title || 'Không tìm thấy bộ thẻ';
+  const nextDeck = deckIndex >= 0 ? DECKS[(deckIndex + 1) % DECKS.length] : null;
+  const restart = list => { cards = shuffle(list); i = 0; right = 0; missed = []; show(); };
   const show = () => {
-    if (i >= cards.length) { app.innerHTML = `<div class="card"><h2>Hoàn thành: ${right}/${cards.length}</h2><a class="btn pri" href="#/flash">Về Flashcard</a></div>`; return; }
+    if (i >= cards.length) {
+      app.innerHTML = `<p><a href="#/flash">← Flashcard</a> · ${esc(title)}</p><div class="card"><h2>${cards.length ? `Hoàn thành: ${right}/${cards.length}` : 'Không tìm thấy bộ thẻ'}</h2><p>Bạn có thể học tiếp hoặc ôn lại ngay.</p><div class="row">${missed.length ? `<button class="btn pri" id="typeRetry">Ôn ${missed.length} từ chưa nhớ</button>` : ''}${cards.length ? '<button class="btn" id="typeRepeat">Gõ lại cả bộ</button>' : ''}${nextDeck ? `<a class="btn" href="#/type/${nextDeck.id}">Gõ từ bộ tiếp theo: ${esc(nextDeck.title)}</a>` : ''}<a class="btn" href="#/flash">Chọn bộ thẻ khác</a></div></div>`;
+      if (missed.length) $('#typeRetry').onclick = () => restart([...missed]);
+      if (cards.length) $('#typeRepeat').onclick = () => restart(cardsFor(deckId));
+      return;
+    }
     const c = cards[i]; answered = false;
-    const stem = c.w.split(' ')[0].slice(0, Math.max(3, c.w.split(' ')[0].length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const gap = esc(c.ex).replace(new RegExp('\\b' + stem + '\\w*', 'ig'), '_____');
+    const example = Vocabulary.example(c);
     app.innerHTML = `<p><a href="#/flash">← Flashcard</a> · ⌨️ Gõ từ · ${esc(title)} · ${i + 1}/${cards.length} · đúng ${right}</p>
     <div class="card"><div class="mean" style="font-size:1.3rem;font-weight:600">${esc(c.vi)} <i class="muted small">${esc(c.pos)}</i></div>
-    ${c.ex ? `<p class="muted">${gap}</p>` : ''}
-    <p class="small muted">Gợi ý: bắt đầu bằng “${esc(c.w[0])}”, ${c.w.length} ký tự</p>
-    <div class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Anh rồi Enter" style="flex:1"><button class="btn pri" id="chk">Kiểm tra</button></div>
-    <div id="fb"></div></div>`;
+    <p class="small muted" id="typeHelp">Gõ đầy đủ từ hoặc cụm từ tiếng Anh. Chấp nhận từ đồng nghĩa được liệt kê trên thẻ và các dạng biến đổi đã bổ sung; không phân biệt hoa/thường hay dấu trong résumé.</p>
+    ${example.target ? `<p class="muted" id="typeExample">${esc(example.text)}</p>` : ''}
+    <details class="small muted"><summary>Xem gợi ý</summary><p>${esc(Vocabulary.hint(c))}</p></details>
+    <div class="row vocab-input"><input type="text" id="ans" aria-label="Đáp án tiếng Anh" aria-describedby="typeHelp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ cả từ / cụm từ rồi Enter"><button class="btn pri" id="chk">Kiểm tra</button></div>
+    <div id="fb" role="status" aria-live="polite"></div></div>`;
     const inp = $('#ans'); inp.focus();
     const check = () => {
       if (answered) { i++; return show(); }
+      const result = Vocabulary.check(c, inp.value);
+      if (result.empty) {
+        $('#fb').textContent = 'Bạn hãy nhập từ hoặc cụm từ trước khi kiểm tra.';
+        inp.focus(); return;
+      }
       answered = true;
-      const ok = norm(inp.value) === norm(c.w);
-      if (ok) right++;
-      gradeCard(c, ok ? 2 : 0);
-      $('#fb').innerHTML = `<div class="ex ${ok ? 'ok' : ''}"><b>${ok ? '✔ Đúng!' : '✘ Đáp án:'}</b> <b>${esc(c.w)}</b> – ${esc(c.ex)}</div><p class="small muted">Enter để tiếp tục</p>`;
+      inp.readOnly = true;
+      if (result.ok) right++; else missed.push(c);
+      gradeCard(c, result.ok ? 2 : 0);
+      $('#fb').innerHTML = `<div class="ex ${result.ok ? 'ok' : ''}"><b>${result.ok ? '✔ Đúng từ vựng!' : '✘ Đáp án:'}</b> <b>${esc(c.w)}</b>${result.formNote ? `<p>${esc(result.formNote)}</p>` : ''}${c.ex ? `<p>${esc(c.ex)}</p>` : ''}</div><p class="small muted">Enter để tiếp tục</p>`;
       $('#chk').textContent = 'Tiếp →';
-      TTS.say(c.w);
+      TTS.say(Vocabulary.terms(c)[0]);
     };
     $('#chk').onclick = check;
-    inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && !e.repeat) { e.preventDefault(); check(); } };
   };
   show();
 }

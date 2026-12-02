@@ -414,3 +414,9 @@ main,.foot{position:relative;z-index:1}
  .work-focus .work-stage[data-mobile=book] .work-source,.work-focus .work-stage[data-mobile=answers] .work-answer-pane{height:calc(100dvh - 200px)}
 }
 @media(prefers-color-scheme:dark){.work-source{background:#242431}.work-page figcaption{background:#30303c;color:#eee}}
+
+/* Keep the vocabulary answer usable on narrow screens. */
+.vocab-input{margin-top:14px;align-items:stretch}
+.vocab-input input{flex:1;min-width:0;width:auto}
+.vocab-input .btn{flex-shrink:0}
+@media(max-width:480px){.vocab-input{flex-direction:column}.vocab-input input{width:100%}.vocab-input .btn{justify-content:center}}

@@ -55,8 +55,12 @@ Tạo project mới từ repo GitHub ở trên, *Framework preset: None*, *Build
 Tất cả nội dung nằm trong thư mục `data/`:
 - Câu trắc nghiệm: `Q('Câu hỏi ___', 'A|B|C|D', 'B', 'Giải thích')` – chữ cái là **đáp án đúng theo thứ tự bạn viết**. Thứ tự hiển thị sẽ được tự động xáo trộn, nên phần giải thích **không** nên nhắc tới (A)/(B).
 - Bài có nhiều câu hỏi (Part 3/4/6/7): `{ script: [['W','...'],['M','...']], qs: [Q(...), ...] }` hoặc `{ passage: '... [1] ...', qs: [...] }`.
-- Flashcard: thêm dòng `['word', 'n', 'nghĩa', 'Example sentence.']` vào `data/flashcards.js`.
+- Flashcard: thêm dòng `['word', 'n', 'nghĩa', 'Example sentence.']` vào `data/flashcards.js`. Có thể thêm phần tử thứ 5 `{forms: ['dạng biến đổi']}` để khai báo đáp án hợp lệ, ví dụ `main courses` hoặc `assigned`. Từ thay thế phân tách bằng `/`, dạng ghi trong ngoặc như `shelf (shelves)` cũng được nhận riêng. Không đổi nhãn từ cũ vì tiến độ dùng nhãn đó làm mã thẻ.
 - Thêm câu mới **vào cuối** danh sách của một bộ đề để không làm lệch tiến độ đã lưu.
+
+Lộ trình và lịch SRS chỉ gợi ý thứ tự học. Mọi bộ thẻ luôn mở, kể cả khi đã đạt mục tiêu thẻ mới hoặc chưa đến ngày ôn. Phiên gợi ý ưu tiên thẻ đến hạn và mục tiêu thẻ mới; hết phiên có thể học tiếp hoặc ôn lại cả bộ ngay. Ôn đúng trước hạn giữ nguyên lịch SRS; quên sẽ được hẹn lại sớm. Bài gõ từ kiểm tra khả năng nhớ từ vựng, nhận các dạng đã khai báo và nhắc riêng dạng dùng trong câu ví dụ.
+
+Kiểm tra dữ liệu và quy tắc chấm từ vựng bằng `node scripts/check-vocabulary.mjs`.
 
 ## Chuẩn bị lại dữ liệu sách
 
