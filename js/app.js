@@ -14,17 +14,21 @@ function route() {
   cleanup.forEach(f => { try { f(); } catch (e) {} }); cleanup = [];
   BookWorkspace.stop();
   app.classList.remove('book-work-active');
+  app.classList.toggle('home-page', !location.hash || /^#\/?$/.test(location.hash));
+  document.body.dataset.studying = /^(book\/\d+|quiz|type|dictation|game\/)/.test(location.hash.replace(/^#\/?/, '')) ? 'true' : 'false';
   TTS.stop();
   BookStudy.stop();
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const r = parts[0] || '';
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r || ((r === 'set' || r === 'quiz' || r === 'game' || r === 'games' || r === 'mistakes' || r === 'dictation') && a.dataset.r === 'practice') || (r === 'type' && a.dataset.r === 'flash')));
   $('#nav').classList.remove('open');
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
   (routes[r] || home)(...parts.slice(1));
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
-$('#menuBtn').onclick = () => $('#nav').classList.toggle('open');
+$('#menuBtn').onclick = () => { const open = $('#nav').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', String(open)); };
+$('.skip-link').onclick = e => { e.preventDefault(); app.focus(); app.scrollIntoView({ block: 'start' }); };
 
 /* ================= STATS HELPERS ================= */
 function setStats(set) {
@@ -58,36 +62,39 @@ function home() {
   const t = s.days[today()] || { n: 0, c: 0 };
   const dl = daysLeft();
   const planDone = PLAN.flatMap(d => d.steps).filter(x => s.road['plan-' + x.id]).length, planTotal = PLAN.flatMap(d => d.steps).length;
-  const rs = ['grammar', 'vocab', 'p5', 'p6', 'p7'].reduce((a, g) => { const x = groupStats(g); a.t += x.total; a.d += x.done; return a; }, { t: 0, d: 0 });
-  const ls = ['p1', 'p2', 'p3', 'p4'].reduce((a, g) => { const x = groupStats(g); a.t += x.total; a.d += x.done; return a; }, { t: 0, d: 0 });
   app.innerHTML = `
-  <section class="hero">
-    <div class="hero-text">
-      <div class="count">${dl > 0 ? `⏳ Còn <b>${dl}</b> ngày đến ngày thi` : dl === 0 ? '🔥 Hôm nay thi – bình tĩnh, tự tin!' : '🎓 Đã qua ngày thi'}
-        <button class="btn sm" id="setDay" title="Đổi ngày thi">📅</button></div>
-      <h1>Ôn TOEIC cấp tốc 🎄<br><span>Pass the TOEIC Test – Introductory</span></h1>
-      <p>Làm bài → xem giải thích → làm lại câu sai. Không cần đăng nhập.</p>
-      <div class="row"><a class="btn pri big" href="#/plan">🚀 Bắt đầu kế hoạch 2 ngày</a>${mis ? `<a class="btn big" href="#/mistakes">📕 Ôn ${mis} câu sai</a>` : ''}</div>
-      <div class="bar" style="margin-top:14px;max-width:360px"><i style="width:${pct(planDone, planTotal)}%"></i></div>
-      <div class="small muted">Kế hoạch: ${planDone}/${planTotal} bước · Hôm nay ${t.n} câu (${pct(t.c, t.n)}% đúng) · Tổng ${pct(correct, answered)}% đúng</div>
+  <div class="home-welcome"><div><h1>TOEIC Giáng sinh <span aria-hidden="true">🎄</span></h1><p>Pass the TOEIC Test – Introductory Course</p></div><div class="exam-date">${IMG.icon('clock')}<span>${dl > 0 ? `Ngày thi: còn <b>${dl} ngày</b>` : dl === 0 ? 'Ngày thi: hôm nay' : 'Ngày thi đã qua'}<button class="text-btn" id="setDay">Đổi ngày thi</button></span></div></div>
+  <section class="xmas-hero" aria-label="Học TOEIC">
+    <div class="xmas-hero-text"><span class="season-tag"><span aria-hidden="true">❄</span> ÔN THI TOEIC</span>
+      <h2>Chọn bài và<br>bắt đầu học.</h2>
+      <p>Đọc sách, nghe audio, làm bài và xem điểm ngay trên web.</p>
+      <div class="row"><a class="btn pri big" href="#/book">${IMG.icon('book')} Học với sách</a><a class="btn big" href="#/flash">${IMG.icon('cards')} Ôn từ vựng</a></div>
+      <p class="hero-note">${IMG.icon('check')} Lộ trình chỉ là gợi ý. Mọi bài học luôn mở.</p>
     </div>
-    <div class="hero-pic">${IMG.hero}</div>
+    ${IMG.christmasScene}
   </section>
 
-  <div class="modules">
-    <a class="mod m-read" href="#/practice/read"><div class="ico">${IMG.cast.rose}</div><div><div class="t">Đọc & Ngữ pháp</div><div class="s">Part 5 · 6 · 7 · Grammar · Vocabulary</div><div class="bar"><i style="width:${pct(rs.d, rs.t)}%"></i></div><div class="s">${rs.d}/${rs.t} câu</div></div></a>
-    <a class="mod m-listen" href="#/practice/listen"><div class="ico">${IMG.cast.snow}</div><div><div class="t">Nghe</div><div class="s">Part 1 · 2 · 3 · 4 (máy đọc)</div><div class="bar"><i style="width:${pct(ls.d, ls.t)}%"></i></div><div class="s">${ls.d}/${ls.t} câu</div></div></a>
-    <a class="mod m-vocab" href="#/flash"><div class="ico">${IMG.cast.ponyPink}</div><div><div class="t">Từ vựng</div><div class="s">300 từ · flashcard</div><div class="s">${due ? `<b>${due}</b> thẻ đến hạn gợi ý` : 'Học / ôn bất kỳ lúc nào'}</div></div></a>
-    <a class="mod m-book" href="#/book"><div class="ico">${IMG.cast.ponyMint}</div><div><div class="t">Học với sách</div><div class="s">${ROADMAP.length} mục có sẵn · PDF từng bài · phiếu trả lời</div></div></a>
-    <a class="mod m-test" href="#/mock"><div class="ico">${IMG.cast.gold}</div><div><div class="t">Thi thử</div><div class="s">Đề trộn ngẫu nhiên, bấm giờ</div></div></a>
-  </div>
+  <section class="learning-stats" aria-label="Tiến độ học tập">
+    <div class="learning-stat"><span class="stat-icon pink">${IMG.icon('book')}</span><div><strong>${t.n} <small>câu hôm nay</small></strong><span>${t.c} câu trả lời đúng</span></div></div>
+    <div class="learning-stat"><span class="stat-icon peach">${IMG.icon('star')}</span><div><strong>${pct(correct, answered)}% <small>trả lời đúng</small></strong><span>${answered ? `${answered} lượt làm bài` : 'Chưa có lượt làm bài'}</span></div></div>
+    <a class="learning-stat" href="#/flash"><span class="stat-icon mint">${IMG.icon('cards')}</span><div><strong>${due} <small>thẻ đến hạn</small></strong><span>Có thể ôn trước lịch</span></div></a>
+    <a class="learning-stat" href="#/plan"><span class="stat-icon lavender">${IMG.icon('chart')}</span><div><strong>${planDone}/${planTotal} <small>bước lộ trình</small></strong><span>Xem kế hoạch ôn 2 ngày</span></div></a>
+  </section>
 
-  <div class="card tipbox"><b>💡 Với 2 ngày, ưu tiên thế này:</b>
-    <ol><li><b>Part 5 + Ngữ pháp</b> – nhiều câu nhất, học mẹo là ăn điểm ngay (từ loại, thì, giới từ/liên từ).</li>
-    <li><b>Part 2</b> – nhớ các bẫy: lặp từ, gần âm, sai từ để hỏi.</li>
-    <li><b>Part 7</b> – đọc câu hỏi trước, tìm từ khoá trong bài.</li>
-    <li>Mỗi tối: <b>ôn câu sai</b> + 1 bộ flashcard.</li></ol>
-    <a href="#/strategy">Xem toàn bộ mẹo thi →</a></div>
+  <section class="learning-worlds" aria-labelledby="worldsTitle">
+    <div class="section-heading"><div><h2 id="worldsTitle">Nội dung học</h2><p>Chọn phần bạn muốn luyện.</p></div><a class="subtle-link" href="#/practice">Tất cả bài luyện ${IMG.icon('book')}</a></div>
+    <div class="world-grid">
+      <a class="world-card world-belle" href="#/book"><div class="world-art">${IMG.character('belle', true)}<span class="world-badge">BELLE <span aria-hidden="true">🎁</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('book')} SÁCH & BÀI TẬP</span><h3>Học với sách</h3><p>Xem đề, nghe audio và làm bài bên cạnh trang sách.</p><div class="world-meta">${ROADMAP.length} mục học<span>Vào học ↗</span></div></div></a>
+      <a class="world-card world-ariel" href="#/practice/listen"><div class="world-art">${IMG.character('ariel', true)}<span class="world-badge">ARIEL <span aria-hidden="true">❄</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('headphones')} LISTENING</span><h3>Luyện nghe</h3><p>Luyện từng dạng câu hỏi trong Part 1 đến Part 4.</p><div class="world-meta">Part 1 · 2 · 3 · 4<span>Vào học ↗</span></div></div></a>
+      <a class="world-card world-rapunzel" href="#/flash"><div class="world-art">${IMG.character('rapunzel', true)}<span class="world-badge">RAPUNZEL <span aria-hidden="true">✦</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('cards')} FLASHCARD & GÕ TỪ</span><h3>Từ vựng</h3><p>Học thẻ, gõ từ và ôn lại những từ chưa nhớ.</p><div class="world-meta">300 từ · 12 chủ đề<span>Vào học ↗</span></div></div></a>
+      <a class="world-card world-cinderella" href="#/practice/read"><div class="world-art">${IMG.character('cinderella', true)}<span class="world-badge">CINDERELLA <span aria-hidden="true">❄</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('sparkles')} READING & GRAMMAR</span><h3>Đọc & ngữ pháp</h3><p>Ôn ngữ pháp, luyện Part 5–7 và xem giải thích.</p><div class="world-meta">Grammar · Part 5–7<span>Vào học ↗</span></div></div></a>
+      <a class="world-card world-mulan" href="#/mock"><div class="world-art">${IMG.character('mulan', true)}<span class="world-badge">MULAN <span aria-hidden="true">🎄</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('clock')} BẤM GIỜ & CHẤM ĐIỂM</span><h3>Thi thử</h3><p>Làm đề tổng hợp có giới hạn thời gian và xem điểm.</p><div class="world-meta">Đề trộn ngẫu nhiên<span>Vào thi ↗</span></div></div></a>
+      <a class="world-card world-pony" href="#/games"><div class="world-art pony-world"><div class="card-pony pinkie-card">${IMG.pony('pinkie')}</div><div class="card-pony twilight-card">${IMG.pony('twilight')}</div><span class="world-badge">PINKIE PIE & TWILIGHT <span aria-hidden="true">🎅</span></span></div><div class="world-copy"><span class="world-category">${IMG.icon('play')} MINI GAME</span><h3>Game kiến thức</h3><p>Ghép cặp, phân loại và ôn quy tắc qua các lượt chơi ngắn.</p><div class="world-meta">Từ vựng · Ngữ pháp<span>Vào chơi ↗</span></div></div></a>
+    </div>
+  </section>
+
+  <div class="home-bottom-grid"><section class="study-path card"><div class="section-heading"><h2>Lộ trình ôn 2 ngày</h2><span class="soft-tag">GỢI Ý</span></div><p class="muted">Chọn theo lộ trình hoặc mở trực tiếp phần bạn muốn học.</p><div class="path-days"><a href="#/practice/read"><span>01</span><div><b>Đọc & ngữ pháp</b><small>Part 5–7 · Từ loại · Thì · Cấu trúc câu</small></div></a><a href="#/practice/listen"><span>02</span><div><b>Nghe & thi thử</b><small>Part 1–4 · Bẫy nghe · Đề tổng hợp</small></div></a></div><div class="path-progress"><div class="bar"><i style="width:${pct(planDone, planTotal)}%"></i></div><small>${planDone}/${planTotal} bước</small></div><a class="subtle-link" href="#/plan">Mở lộ trình ${IMG.icon('book')}</a></section>
+    <section class="quick-review card"><div class="section-heading"><h2>Ôn tập nhanh</h2><span class="review-gift" aria-hidden="true">🎁</span></div><a class="quick-link" href="#/mistakes">${IMG.icon('cards')}<span>Ôn câu sai<small>${mis} câu cần ôn</small></span></a><a class="quick-link" href="#/dictation">${IMG.icon('headphones')}<span>Nghe chép chính tả<small>Nghe và kiểm tra từng từ</small></span></a><a class="quick-link" href="#/strategy">${IMG.icon('book')}<span>Mẹo thi<small>Chiến lược làm bài theo từng Part</small></span></a></section></div>
 
   <details class="card"><summary>⚙️ Cài đặt & sao lưu</summary>
     <div class="row" style="margin-top:12px"><label style="min-width:180px">Tốc độ giọng đọc: <b id="rateV">${s.settings.rate}</b></label>
@@ -147,7 +154,7 @@ function shortTitle(t) {
 }
 function plan() {
   const s = Store.get();
-  app.innerHTML = `<div class="side-char">${IMG.cast.gold}</div><h1>🚀 Kế hoạch ôn 2 ngày</h1>
+  app.innerHTML = `<div class="side-char">${IMG.cast.mulan}</div><h1>🚀 Kế hoạch ôn 2 ngày</h1>
   <p class="muted">Mỗi bước: bấm vào bài → làm → đọc giải thích → tick ✅. Mỗi ngày khoảng 3 tiếng. Có sách thì làm thêm phần ghi “Sách” và chấm bằng <a href="https://www.dropbox.com/s/dbfwijzj2r7gtpb/PasstheTOEICTest-Introductory-AudioscriptAK.pdf?dl=0" target="_blank" rel="noopener">đáp án gốc</a>.</p>
   ${PLAN.map(d => `<div class="card day"><h2 style="margin-top:0">${d.icon} ${d.day}</h2><p class="muted small">${d.note}</p>
     ${d.steps.map(st => { const done = !!s.road['plan-' + st.id]; return `<div class="step ${done ? 'done' : ''}">
@@ -203,7 +210,7 @@ function practice(tab) {
   tab = tab === 'listen' ? 'listen' : 'read';
   const groups = (tab === 'read' ? READ_G : LISTEN_G).filter(g => SETS.some(x => x.group === g));
   const mis = Object.keys(Store.get().mistakes).filter(id => QIndex.get(id)).length;
-  app.innerHTML = `<div class="side-char">${tab === 'read' ? IMG.cast.rose : IMG.cast.snow}</div><h1>✍️ Luyện tập</h1>
+  app.innerHTML = `<div class="side-char">${tab === 'read' ? IMG.cast.belle : IMG.cast.cinderella}</div><h1>✍️ Luyện tập</h1>
   <div class="tabs"><a href="#/practice/read" class="${tab === 'read' ? 'on' : ''}">📖 Đọc & Ngữ pháp</a><a href="#/practice/listen" class="${tab === 'listen' ? 'on' : ''}">🎧 Nghe</a><a href="#/book">📘 Bài trong sách</a></div>
   <div class="row" style="margin:12px 0">
     <a class="btn big game-btn" href="#/games">🎮 Game kiến thức</a>
@@ -285,7 +292,7 @@ function renderQuiz() {
   const exam = S.mode === 'exam' && !S.submitted;
   const blockDone = qs.every(q => S.locked[q._id]);
   const isP2 = set.group === 'p2' || set.group === 'p1', isP1 = set.group === 'p1';
-  const showP2Text = Store.get().settings.showP2Text;
+  const showP2Text = S.showListeningText ?? Store.get().settings.showP2Text;
   const nQ = allQs().length, nAns = allQs().filter(q => S.answers[q._id] !== undefined).length;
 
   let html = `<div class="qhead"><a href="${S.back}">✕</a><b>${esc(S.title)}</b>
@@ -308,7 +315,8 @@ function renderQuiz() {
   // audio player
   if (isP2 || item.script) {
     html += `<div class="player"><button class="btn pri" id="play">🔊 Nghe</button><button class="btn" id="stopA">⏹</button>
-      <span class="small muted">${isP1 ? 'Đọc mô tả bức ảnh, nghe 4 câu (A)–(D) và chọn câu mô tả ĐÚNG.' : isP2 ? 'Nghe câu hỏi và 3 câu trả lời (A), (B), (C) rồi chọn đáp án đúng nhất.' : 'Nghe đoạn ' + (set.group === 'p3' ? 'hội thoại' : 'bài nói') + ' rồi trả lời câu hỏi.'}</span></div>`;
+      <span class="small muted">${isP1 ? 'Nhìn tranh, nghe 4 câu (A)–(D) và chọn câu mô tả đúng.' : isP2 ? 'Nghe câu hỏi và 3 câu trả lời (A), (B), (C) rồi chọn đáp án đúng nhất.' : 'Đọc câu hỏi bên dưới, nghe đoạn ' + (set.group === 'p3' ? 'hội thoại' : 'bài nói') + ' rồi chọn đáp án.'}</span></div>`;
+    if (isP2 && !blockDone) html += `<div class="listening-text-control"><label><input type="checkbox" id="listeningText" ${showP2Text ? 'checked' : ''}> Hiện chữ câu hỏi và phương án</label><p class="small muted">Bỏ chọn nếu muốn luyện chỉ nghe. Ảnh và các lựa chọn A–${isP1 ? 'D' : 'C'} vẫn hiển thị.</p></div>`;
   }
   if (item.passage) html += `<div class="passage">${fmtPassage(item.passage)}</div>`;
   if (item.graphic) html += `<div class="passage">${item.graphic}</div>`;
@@ -354,12 +362,20 @@ function renderQuiz() {
     $$('.opt', div).forEach(btn => btn.onclick = () => choose(q, +btn.dataset.oi));
   });
   $$('[data-go]', app).forEach(bt => bt.onclick = () => { S.idx = +bt.dataset.go; TTS.stop(); renderQuiz(); });
+  const textToggle = $('#listeningText');
+  if (textToggle) textToggle.onchange = () => { S.showListeningText = textToggle.checked; renderQuiz(); };
   const pl = $('#play');
   if (pl) {
     const segs = isP2 ? p2Segs(item) : item.script.map(([w, t]) => ({ text: t, who: w, pause: 450 }));
     pl.onclick = () => TTS.play(segs);
     $('#stopA').onclick = () => TTS.stop();
-    if (!blockDone && !S._autoplayed?.[item._bid] && !S.submitted) { (S._autoplayed ||= {})[item._bid] = 1; setTimeout(() => TTS.play(segs), 300); }
+    if (S.autoplayAudio !== false && !blockDone && !S._autoplayed?.[item._bid] && !S.submitted) {
+      (S._autoplayed ||= {})[item._bid] = 1;
+      const auto = setTimeout(() => { if (session === S && S.blocks[S.idx] === b && location.hash === '#/quiz' && !S.submitted) TTS.play(segs); }, 300);
+      onLeave(() => clearTimeout(auto));
+      pl.onclick = () => { clearTimeout(auto); TTS.play(segs); };
+      $('#stopA').onclick = () => { clearTimeout(auto); TTS.stop(); };
+    }
   }
   $('#prev') && ($('#prev').onclick = () => { S.idx--; TTS.stop(); renderQuiz(); });
   $('#next') && ($('#next').onclick = () => { S.idx++; TTS.stop(); renderQuiz(); });
@@ -404,8 +420,8 @@ function showResult() {
   // per-group breakdown
   const by = {};
   S.blocks.forEach(b => qsOf(b).forEach(q => { const g = b.set.group; (by[g] ||= { n: 0, r: 0 }).n++; if (S.answers[q._id] === q.a) by[g].r++; }));
-  const msg = p >= 90 ? 'Xuất sắc! 🏆' : p >= 75 ? 'Tốt lắm! 💪' : p >= 50 ? 'Khá ổn – xem lại câu sai nhé.' : 'Cần ôn thêm – đọc lại phần "Kiến thức cần nhớ" rồi làm lại.';
-  app.innerHTML = `<div class="cheer">${p >= 75 ? IMG.cast.ponyPink : p >= 50 ? IMG.cast.rose : IMG.cast.snow}<div><div class="msg">${p >= 75 ? 'Giỏi quá! Pony tặng bạn một ngôi sao ⭐' : p >= 50 ? 'Cố lên! Công chúa tin bạn làm được 👑' : 'Đừng buồn, ôn lại câu sai là lên điểm ngay ❄️'}</div><div>${msg}</div></div></div><h1>Kết quả: ${right}/${qs.length} (${p}%)</h1>
+  const msg = 'Xem lại đáp án và giải thích hoặc làm lại các câu sai.';
+  app.innerHTML = `<div class="cheer">${p >= 75 ? IMG.cast.rapunzel : p >= 50 ? IMG.cast.belle : IMG.cast.cinderella}<div><div class="msg">Đã hoàn thành bài luyện</div><div>${msg}</div></div></div><h1>Kết quả: ${right}/${qs.length} (${p}%)</h1>
   ${S.end ? `<p class="muted">Thời gian làm: ${fmtTime(S.end - S.start)}</p>` : ''}
   <div class="card"><table><tr><th>Phần</th><th>Đúng</th><th>%</th></tr>
   ${Object.entries(by).map(([g, v]) => `<tr><td>${GROUPS[g].name}</td><td>${v.r}/${v.n}</td><td>${pct(v.r, v.n)}%</td></tr>`).join('')}</table>
@@ -418,7 +434,7 @@ function showResult() {
   $('#again').onclick = () => {
     const wrong = S.blocks.filter(b => qsOf(b).some(q => S.answers[q._id] !== q.a));
     if (!wrong.length) return alert('Không có câu sai nào 🎉');
-    startSession({ title: S.title + ' – làm lại câu sai', blocks: wrong, mode: 'practice', back: S.back, fromMistakes: true });
+    startSession({ title: S.title + ' – làm lại câu sai', blocks: wrong, mode: 'practice', back: S.back, fromMistakes: true, showListeningText: S.showListeningText, autoplayAudio: S.autoplayAudio });
   };
 }
 
@@ -440,7 +456,7 @@ function mistakes() {
   const ids = Object.keys(s.mistakes).filter(id => QIndex.get(id));
   const bySet = {};
   ids.forEach(id => { const m = QIndex.get(id); (bySet[m.set.id] ||= { set: m.set, ids: [] }).ids.push(id); });
-  app.innerHTML = `<div class="side-char" style="width:130px">${IMG.cast.ponyMint}</div><h1>📕 Sổ lỗi sai</h1>
+  app.innerHTML = `<div class="side-char" style="width:130px">${IMG.cast.belle}</div><h1>📕 Sổ lỗi sai</h1>
   <p class="muted">Mọi câu bạn làm sai được tự động lưu ở đây. Ôn lại – làm đúng thì câu đó được gạch khỏi sổ. Nghiên cứu cho thấy việc <b>làm lại đúng câu từng sai sau vài ngày</b> giúp nhớ lâu hơn nhiều so với đọc lại đáp án.</p>
   ${ids.length ? `<div class="row" style="margin-bottom:12px"><button class="btn pri" id="all">Ôn tất cả (${ids.length} câu)</button><button class="btn" id="clr">Xoá sổ</button></div>
   <div class="grid">${Object.values(bySet).map(x => `<div class="tile"><div class="t">${esc(x.set.title)}</div><div class="s">${x.ids.length} câu sai · ${GROUPS[x.set.group].name}</div><button class="btn sm" style="margin-top:8px" data-s="${x.set.id}">Ôn phần này</button></div>`).join('')}</div>`
@@ -459,20 +475,23 @@ function mistakes() {
 function mock() {
   const opts = [
     { id: 'r', t: '📖 Mini đề Reading', d: '20 câu Part 5 + 1 đoạn Part 6 + 2 bài Part 7 · 25 phút', min: 25 },
-    { id: 'l', t: '🎧 Mini đề Listening', d: '10 câu Part 2 + 2 hội thoại Part 3 + 2 bài nói Part 4 · 20 phút', min: 20 },
+    { id: 'l', t: '🎧 Mini đề Listening', d: '6 tranh Part 1 + 10 câu Part 2 + 2 hội thoại Part 3 + 2 bài nói Part 4 · 20 phút', min: 20 },
     { id: 'f', t: '🏁 Đề tổng hợp', d: 'Listening + Reading (~60 câu) · 50 phút', min: 50 }
   ];
-  app.innerHTML = `<div class="side-char">${IMG.cast.plum}</div><h1>⏱️ Đề thi thử</h1>
-  <p class="muted">Đề được trộn ngẫu nhiên từ ngân hàng câu hỏi nên mỗi lần làm sẽ khác nhau. Làm như thi thật: có bấm giờ, không xem đáp án đến khi nộp. Phần nghe chỉ nên bấm nghe <b>1 lần</b> cho giống thi thật.</p>
+  app.innerHTML = `<div class="side-char">${IMG.cast.tiana}</div><h1>⏱️ Đề thi thử</h1>
+  <p class="muted">Đề được trộn ngẫu nhiên từ ngân hàng câu hỏi, có bấm giờ và chấm điểm sau khi nộp. Phần nghe có tranh, câu hỏi và phương án trên màn hình; bấm <b>Nghe</b> khi sẵn sàng.</p>
+  <div class="card"><label><input type="checkbox" id="mockListeningText" checked> Hiện chữ câu hỏi và phương án ở Part 1–2</label><p class="small muted">Có thể bật/tắt ngay khi làm bài. Part 3–4 luôn hiện câu hỏi; lời thoại và đáp án chỉ mở sau khi nộp. Audio đề trộn dùng giọng đọc của trình duyệt.</p></div>
   <div class="grid">${opts.map(o => `<div class="tile"><div class="t">${o.t}</div><div class="s">${o.d}</div><button class="btn pri sm" style="margin-top:10px" data-m="${o.id}">Bắt đầu</button></div>`).join('')}</div>
-  <div class="tip" style="margin-top:16px">📚 Hai bài <b>Practice Test</b> đầy đủ trong sách (tr. 343 &amp; 383, track 137–144) nên làm sau khi xong toàn bộ lộ trình – nghe audio gốc và chấm bằng Answer Key của nhà phát hành.</div>`;
+  <h2>📚 Practice Test trong sách</h2><p class="muted">Mở trang đề gốc cạnh phần trả lời và chấm điểm trên web. Bài Listening có audio gốc từ Nhân Trí Việt.</p>
+  <div class="grid">${ROADMAP.map((r, i) => ({ r, i })).filter(({ r }) => /^Practice Test [12] – (Listening|Reading)/.test(r.title)).map(({ r, i }) => `<a class="tile" href="#/book/${i}"><div class="t">${esc(r.title)}</div><div class="s">Trang ${r.page} · ${r.track ? 'Trang đề + audio gốc + chấm điểm' : 'Trang đề + chấm điểm'}</div><span class="btn sm" style="margin-top:10px">Mở đề →</span></a>`).join('')}</div>`;
   const pick = (g, n) => shuffle(SETS.filter(x => x.group === g).flatMap(set => set.items.map(item => ({ set, item })))).slice(0, n);
   $$('[data-m]', app).forEach(b => b.onclick = () => {
     const m = b.dataset.m, o = opts.find(x => x.id === m);
-    const L_ = () => [...pick('p2', 10), ...pick('p3', 2), ...pick('p4', 2)];
+    const pictures = shuffle(SETS.filter(s => s.group === 'p1').flatMap(set => set.items.filter(item => item.img).map(item => ({ set, item })))).slice(0, 6);
+    const L_ = () => [...pictures, ...pick('p2', 10), ...pick('p3', 2), ...pick('p4', 2)];
     const R_ = () => [...shuffle([...pick('p5', 12), ...pick('grammar', 4), ...pick('vocab', 4)]), ...pick('p6', 1), ...pick('p7', 2)];
     const blocks = m === 'r' ? R_() : m === 'l' ? L_() : [...L_(), ...R_()];
-    startSession({ title: o.t.replace(/^\S+\s/, ''), blocks, mode: 'exam', timeLimit: o.min * 60, back: '#/mock', mixed: true });
+    startSession({ title: o.t.replace(/^\S+\s/, ''), blocks, mode: 'exam', timeLimit: o.min * 60, back: '#/mock', mixed: true, showListeningText: $('#mockListeningText').checked, autoplayAudio: false });
   });
 }
 
@@ -482,7 +501,7 @@ function flash(deckId, mode) {
   const s = Store.get();
   const t = today();
   if (s.newDay.d !== t) { s.newDay = { d: t, n: 0 }; Store.save(); }
-  app.innerHTML = `<div class="side-char" style="width:130px">${IMG.cast.ponyBlue}</div><h1>🃏 Flashcard từ vựng</h1>
+  app.innerHTML = `<div class="side-char" style="width:130px">${IMG.cast.cinderella}</div><h1>🃏 Flashcard từ vựng</h1>
   <p class="muted">Thẻ dùng thuật toán <b>lặp lại ngắt quãng</b>: ưu tiên thẻ đến hạn, rồi thẻ mới. Lịch ôn và lộ trình chỉ là gợi ý; bạn luôn có thể học mọi bộ thẻ, ôn trước hạn hoặc học lại ngay.</p>
   <p class="small muted">Hôm nay đã học ${s.newDay.n} thẻ mới · Mục tiêu gợi ý: ${s.settings.newPerDay} thẻ/ngày, không giới hạn số thẻ được học.</p>
   <div class="row" style="margin-bottom:14px"><a class="btn pri" href="#/flash/all/recommended">▶ Phiên gợi ý (${totalDue()} thẻ đến hạn)</a><a class="btn" href="#/flash/all">Học / ôn toàn bộ</a><a class="btn" href="#/type/all">⌨️ Gõ từ (nhớ chủ động)</a></div>
@@ -707,6 +726,5 @@ function strategy() { app.innerHTML = window.STRATEGY_HTML; }
 function method() { app.innerHTML = window.METHOD_HTML; }
 
 QIndex.build();
-(() => { const sn = $('.snow'); if (sn) sn.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 47) % 100}%;font-size:${8 + (i % 4) * 4}px;animation-duration:${9 + (i % 6) * 3}s;animation-delay:-${(i * 1.7) % 12}s">❄</i>`).join(''); })();
 route();
 })();

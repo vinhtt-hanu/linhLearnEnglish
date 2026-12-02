@@ -3,37 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>👑 TOEIC Giáng sinh – Pass the TOEIC Test Introductory</title>
+<title>Linh's English · TOEIC Giáng sinh</title>
 <meta name="description" content="Luyện TOEIC theo cuốn Pass the TOEIC Test Introductory: trắc nghiệm có giải thích, flashcard lặp lại ngắt quãng, nghe chép chính tả, đề thi thử.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
+<div class="snowfield festive-decor" id="snowfield" aria-hidden="true"></div>
+<a class="skip-link" href="#app">Đến nội dung học</a>
 <header class="topbar">
-  <a href="#/" class="brand">👑🎄 <span>TOEIC Giáng sinh</span></a>
-  <button class="menu-btn" id="menuBtn" aria-label="Mở menu">☰</button>
-  <nav id="nav">
-    <a href="#/" data-r="">🏠 Trang chủ</a>
-    <a href="#/plan" data-r="plan">🚀 Ôn 2 ngày</a>
-    <a href="#/book" data-r="book">📘 Học với sách</a>
-    <a href="#/practice" data-r="practice">✍️ Luyện tập</a>
-    <a href="#/flash" data-r="flash">🃏 Từ vựng</a>
-    <a href="#/mock" data-r="mock">⏱️ Thi thử</a>
-    <a href="#/strategy" data-r="strategy">💡 Mẹo thi</a>
+  <a href="#/" class="brand" aria-label="Linh's English · Trang chủ"><span class="brand-mark" aria-hidden="true">🎄</span><span>Linh's English<small>TOEIC · GIÁNG SINH</small></span></a>
+  <button class="effects-toggle" id="effectsToggle" type="button" aria-pressed="true" title="Bật hoặc tắt hiệu ứng Giáng sinh"><span aria-hidden="true">❄</span><span id="effectsLabel">Hiệu ứng: Bật</span></button>
+  <button class="menu-btn" id="menuBtn" aria-label="Mở menu" aria-controls="nav" aria-expanded="false">☰</button>
+  <nav id="nav" aria-label="Điều hướng chính">
+    <a href="#/" data-r="">Trang chủ</a>
+    <a href="#/plan" data-r="plan">Lộ trình</a>
+    <a href="#/book" data-r="book">Học với sách</a>
+    <a href="#/practice" data-r="practice">Luyện tập</a>
+    <a href="#/flash" data-r="flash">Từ vựng</a>
+    <a href="#/mock" data-r="mock">Thi thử</a>
+    <a href="#/strategy" data-r="strategy">Mẹo thi</a>
   </nav>
+  <div class="christmas-lights festive-decor" id="christmasLights" aria-hidden="true"></div>
 </header>
-<div class="snow" aria-hidden="true"></div>
-<main id="app"></main>
-<footer class="foot">🎄❄️👑🦄❄️🎄<br>
-  Trang luyện tập phi lợi nhuận, dùng kèm sách <i>Pass the TOEIC Test – Introductory Course</i> (Miles Craven).
-  Mục Học với sách có sẵn trang sách, đáp án trắc nghiệm và PDF từng bài; audio &amp; script được mở từ tài liệu Nhân Trí Việt. Câu hỏi luyện thêm là bài tự soạn.
-  Tiến độ chỉ lưu trên trình duyệt của bạn.
+<main id="app" tabindex="-1"></main>
+<footer class="foot">
+  <div class="footer-top"><a href="#/" class="footer-brand">♔ Linh's English</a><span>TOEIC · Giáng sinh</span><a href="https://princess.disney.com/" target="_blank" rel="noopener noreferrer">Hình ảnh © Disney · Nguồn ảnh</a></div>
+  <details class="image-credits"><summary>Nguồn ảnh pony</summary><p><a href="https://commons.wikimedia.org/wiki/File:Pinkie_Pie_character.png" target="_blank" rel="noopener noreferrer">Pinkie Pie</a> và <a href="https://commons.wikimedia.org/wiki/File:Twilight_Sparkle_character.png" target="_blank" rel="noopener noreferrer">Twilight Sparkle</a>: Hasbro Australia · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Ảnh được chuyển sang WebP và thêm chuyển động bằng CSS.</p></details>
+  <p>Dự án tự học độc lập, dùng kèm <i>Pass the TOEIC Test – Introductory Course</i> (Miles Craven). Audio &amp; script từ Nhân Trí Việt. Tiến độ lưu trên trình duyệt của bạn.</p>
 </footer>
 
 <script src="js/core.js"></script>
 <script src="js/vocabulary.js"></script>
 <script src="data/images.js"></script>
 <script src="data/theme.js"></script>
+<script src="js/festive.js"></script>
+<script src="js/header.js"></script>
 <script src="data/roadmap.js"></script>
 <script src="data/book-assets.js"></script>
 <script src="data/book-study.js"></script>

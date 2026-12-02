@@ -6,7 +6,7 @@ window.GamePage = (() => {
 
   function hub(app) {
     const list = Object.entries(GAMES).filter(([id]) => SETS.find(s => s.id === id));
-    app.innerHTML = `<div class="side-char" style="width:120px">${IMG.cast.ponyBlue}</div><h1>🎮 Game kiến thức</h1>
+    app.innerHTML = `<div class="side-char" style="width:120px">${IMG.cast.cinderella}</div><h1>🎮 Game kiến thức</h1>
     <p class="muted">Mỗi game 1–2 phút. Chơi trước khi làm bài để nhớ quy tắc, chơi lại trước giờ thi để ôn nhanh.</p>
     <div class="grid" style="clear:both">${list.map(([id, g]) => { const set = SETS.find(s => s.id === id); const best = (Store.get().games || {})[id];
       return `<a class="tile game-tile" href="#/game/${id}"><div class="gi">${ICON[g.game.type]}</div><div class="t">${esc(g.game.title)}</div>
@@ -15,8 +15,8 @@ window.GamePage = (() => {
 
   function finish(app, id, pct, retry, extra) {
     const s = Store.get(); s.games ||= {}; s.games[id] = Math.max(s.games[id] || 0, pct); Store.save();
-    app.querySelector('#gbox').innerHTML = `<div class="cheer">${pct >= 70 ? IMG.cast.ponyPink : IMG.cast.rose}<div>
-      <div class="msg">${stars(pct)} ${pct}%</div><div>${pct >= 90 ? 'Hoàn hảo! Bạn đã nắm chắc quy tắc này.' : pct >= 70 ? 'Tốt lắm! Chơi lại 1 lần nữa cho nhớ lâu.' : 'Xem lại thẻ quy tắc rồi chơi lại nhé.'}</div></div></div>
+    app.querySelector('#gbox').innerHTML = `<div class="cheer">${pct >= 70 ? IMG.cast.rapunzel : IMG.cast.belle}<div>
+      <div class="msg">${stars(pct)} ${pct}%</div><div>Xem lại thẻ quy tắc hoặc chọn lượt chơi tiếp theo.</div></div></div>
       ${extra || ''}
       <div class="row"><button class="btn pri" id="again">🔁 Chơi lại</button>${retry ? '<button class="btn" id="retry">Chơi lại câu sai</button>' : ''}
       <a class="btn" href="#/set/${id}">✍️ Làm bài tập chủ đề này →</a><a class="btn" href="#/games">🎮 Game khác</a></div>`;

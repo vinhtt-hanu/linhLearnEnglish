@@ -1,0 +1,25 @@
+{
+  "retrieved": "2026-12-03",
+  "images": [
+    {
+      "name": "Twilight Sparkle",
+      "file": "twilight.webp",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/Twilight_Sparkle_character.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Twilight_Sparkle_character.png",
+      "author": "Hasbro Australia",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "Converted from PNG to WebP; displayed with CSS animation."
+    },
+    {
+      "name": "Pinkie Pie",
+      "file": "pinkie.webp",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Pinkie_Pie_character.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Pinkie_Pie_character.png",
+      "author": "Hasbro Australia",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "changes": "Converted from PNG to WebP; displayed with CSS animation."
+    }
+  ]
+}

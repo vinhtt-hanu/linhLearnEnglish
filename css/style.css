@@ -76,6 +76,9 @@ main{max-width:920px;margin:0 auto;padding:20px 16px 40px}
 .script p{margin:.3em 0}
 .script .sp{font-weight:700;color:var(--pri)}
 .player{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.listening-text-control{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.listening-text-control label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.listening-text-control p{margin:4px 0 0}
 .nav-q{display:flex;gap:8px;margin-top:14px}
 .qdots{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .qdots button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.8rem;cursor:pointer}
@@ -173,54 +176,6 @@ details summary{cursor:pointer;font-weight:600}
 .srow.wrong .qn{color:var(--bad);text-decoration:line-through}
 .bub{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 .bub.on{background:var(--pri);border-color:var(--pri);color:#fff}
-
-/* ===== THEME: Lâu đài Giáng sinh (công chúa & pony tự thiết kế) ===== */
-:root{ --bg:#fff5f8; --card:#fff; --ink:#3b2346; --muted:#7d6a86; --line:#f3d6e4;
-  --pri:#d81b60; --pri-2:#fde4ef; --ok:#2e7d32; --ok-bg:#e8f5e9; --bad:#c62828; --bad-bg:#ffebee;
-  --warn:#b26a00; --warn-bg:#fff8e1; --gold:#f9a825; --xmas:#2e7d32; --shadow:0 4px 14px rgba(216,27,96,.08) }
-@media (prefers-color-scheme:dark){ :root{ --bg:#1d1430; --card:#2a1f42; --ink:#f6eaf3; --muted:#c3b2cf; --line:#45345f;
-  --pri:#ff6fa8; --pri-2:#4a2547; --ok:#66bb6a; --ok-bg:#1e3323; --bad:#ff8a80; --bad-bg:#3d1f24; --warn:#ffca28; --warn-bg:#3a2f14; --shadow:none } }
-body{background:var(--bg) radial-gradient(circle at 10% 20%,rgba(255,255,255,.6) 0 2px,transparent 3px) 0 0/90px 90px,var(--bg);
-  font-family:"Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.topbar{background:linear-gradient(90deg,#b71c4a,#d81b60 45%,#2e7d32);border-bottom:none;box-shadow:0 2px 10px rgba(183,28,74,.3)}
-.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 8px -2px,#fff 7px,transparent 8px) 0 0/16px 8px repeat-x}
-.brand{color:#fff}
-.topbar nav a{color:#ffe4ef}
-.topbar nav a:hover{color:#fff;background:rgba(255,255,255,.12)}
-.topbar nav a.on{background:#fff;color:#b71c4a}
-.menu-btn{color:#fff;border-color:rgba(255,255,255,.5)}
-h1,h2{color:var(--pri)}
-@media (prefers-color-scheme:dark){h1,h2{color:#ff8fbd}}
-.btn.pri{background:linear-gradient(135deg,#e91e63,#c2185b);border-color:#c2185b;box-shadow:0 3px 10px rgba(216,27,96,.3)}
-.card,.tile,.stat{border-radius:18px}
-.tile:hover{border-color:var(--pri);box-shadow:0 6px 18px rgba(216,27,96,.15)}
-.bar>i{background:linear-gradient(90deg,#e91e63,#f9a825,#43a047)}
-.hero{background:linear-gradient(135deg,#fde4ef,#ede7f6 60%,#e8f5e9);border:2px solid #f8bbd0;position:relative;overflow:hidden}
-@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#4a2547,#2a1f42 60%,#1e3323);border-color:#6a3a64}}
-.hero h1{color:#b71c4a}
-@media (prefers-color-scheme:dark){.hero h1{color:#ff8fbd}}
-.hero-img{border-radius:18px;box-shadow:0 8px 24px rgba(126,87,194,.3)}
-.mod .ico{background:#fff;padding:4px;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:2rem}
-.mod .ico svg{width:58px;height:58px}
-.m-read{background:linear-gradient(135deg,#fce4ec,#f8bbd0)} .m-listen{background:linear-gradient(135deg,#e3f2fd,#bbdefb)}
-.m-vocab{background:linear-gradient(135deg,#f3e5f5,#e1bee7)} .m-test{background:linear-gradient(135deg,#fff8e1,#ffe082)}
-.m-book{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
-.tipbox{border-left-color:var(--xmas);background:linear-gradient(90deg,#f1f8e9,var(--card) 40%)}
-@media (prefers-color-scheme:dark){.tipbox{background:var(--card)}}
-.tabs a.on{background:linear-gradient(135deg,#e91e63,#c2185b)}
-.char{display:block}
-.cheer{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#fde4ef,#e8f5e9);border-radius:18px;padding:12px 18px;margin-bottom:14px}
-@media (prefers-color-scheme:dark){.cheer{background:var(--card)}}
-.cheer svg{width:110px;height:auto;flex:none}
-.cheer .msg{font-size:1.25rem;font-weight:800;color:var(--pri)}
-.side-char{float:right;width:90px;margin:-6px 0 6px 12px}
-.foot{text-align:center}
-/* tuyết rơi */
-.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.snow i{position:absolute;top:-12px;color:#fff;text-shadow:0 0 4px #f8bbd0;font-style:normal;animation:fall linear infinite;opacity:.85}
-@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.snow{display:none}}
-main,.foot{position:relative;z-index:1}
 
 /* ===== v4: hướng dẫn, thẻ quy tắc, game ===== */
 .guide{padding:14px 16px}

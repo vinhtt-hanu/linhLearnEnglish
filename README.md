@@ -13,12 +13,18 @@ Website tĩnh (HTML/CSS/JS thuần): không cần database, không cần đăng 
 | **Nghe** | Trong Học với sách: 144 MP3 gốc từ Nhân Trí Việt, chọn track, đổi tốc độ, lặp track và xem script. Bài luyện tự soạn vẫn dùng giọng đọc của trình duyệt |
 | **Flashcard** | 300 từ TOEIC theo 12 chủ đề, lặp lại ngắt quãng (SM-2 kiểu Anki) + chế độ gõ từ |
 | **Nghe chép** | Dictation, chấm từng từ (đúng / thừa / thiếu) |
-| **Đề thi thử** | Đề trộn ngẫu nhiên, có bấm giờ: Reading, Listening, tổng hợp |
+| **Đề thi thử** | Đề trộn có bấm giờ, tranh Part 1, câu hỏi/phương án hiện sẵn (có thể ẩn ở Part 1–2), chấm sau khi nộp; mở trực tiếp Practice Test trong sách với trang đề và audio gốc |
 | **Sổ lỗi sai** | Lưu mọi câu làm sai; làm đúng khi ôn thì câu đó được xoá khỏi sổ |
 | **Chiến lược / Cách học** | Tóm tắt chiến lược từng Part + phương pháp học có cơ sở nghiên cứu |
 
 ## Giao diện
-Theme “Lâu đài Giáng sinh”: công chúa và pony là nhân vật **tự thiết kế** bằng SVG trong `data/theme.js` (không dùng hình nhân vật có bản quyền).
+Giao diện **TOEIC Giáng sinh** dùng nền hồng–tím, thanh điều hướng hồng/đỏ/xanh và ảnh nhân vật từ [Disney Princess](https://princess.disney.com/). Rapunzel, Cinderella, Pinkie Pie và Twilight Sparkle xuất hiện trong khung Giáng sinh có mũ Noel, tuyết rơi, đèn nhấp nháy và chuyển động CSS. Nội dung trang chủ dùng nhãn học tập, không có quote.
+
+Ảnh Disney nằm trong `assets/disney/`, nguồn gốc tại `assets/disney/sources.json` (© Disney). Hai ảnh pony từ Hasbro Australia qua Wikimedia Commons, giấy phép CC BY 3.0; URL nguồn, tác giả và giấy phép được ghi trong `assets/pony/sources.json` và phần nguồn ảnh ở chân trang. Ảnh đã chuyển sang WebP, phục vụ trực tiếp từ website. Minh họa đề nghe trong `data/images.js` được giữ vì gắn với nội dung câu hỏi.
+
+`css/theme.css` quản lý màu sắc, giao diện sáng/tối, bố cục và keyframe; `data/theme.js` khai báo ảnh và khung Giáng sinh; `js/festive.js` tạo tuyết, dây đèn và điều khiển hiệu ứng. Nút **Hiệu ứng** bật/tắt toàn bộ chuyển động trang trí, lưu lựa chọn trong `settings.festiveEffects`. Mặc định hiệu ứng bật, trừ khi trình duyệt yêu cầu giảm chuyển động. Khi làm bài, tuyết nền được giảm độ đậm.
+
+`js/header.js` giữ header luôn hiện. Khi cuộn quá 120px, header chuyển sang bản gọn 60px; về gần đầu trang thì trở lại kích thước đầy đủ. Menu mở sẽ dùng header đầy đủ. Header có khoảng trống cố định trong bố cục, không trượt ẩn/hiện hay đổi chiều theo từng nhịp cuộn; thanh công cụ đọc sách theo chiều cao header.
 
 ## Chạy thử trên máy
 Mở `index.html` để học với trang sách, nghe MP3 và làm phiếu trả lời. Để xem tài liệu đáp án/script trực tuyến ngay trong trang, chạy máy chủ cục bộ:

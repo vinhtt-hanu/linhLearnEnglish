@@ -1,0 +1,56 @@
+{
+  "provider": "Disney Princess / Disney CDN",
+  "retrieved": "2026-12-03",
+  "copyright": "© Disney. Publicly accessible promotional images; no public-domain claim.",
+  "images": [
+    {
+      "id": "belle",
+      "file": "belle.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_belle_3497_15a33a9c.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/belle",
+      "alt": "Belle — Disney Princess"
+    },
+    {
+      "id": "rapunzel",
+      "file": "rapunzel.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_rapunzel_3497_5b2f90a4.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/rapunzel",
+      "alt": "Rapunzel — Disney Princess"
+    },
+    {
+      "id": "ariel",
+      "file": "ariel.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_ariel_3497_d17c9d8a.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/ariel",
+      "alt": "Ariel — Disney Princess"
+    },
+    {
+      "id": "cinderella",
+      "file": "cinderella.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_cinderella_3497_4440a5f3.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/cinderella",
+      "alt": "Cinderella — Disney Princess"
+    },
+    {
+      "id": "mulan",
+      "file": "mulan.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_mulan_3497_da24206c.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/mulan",
+      "alt": "Mulan — Disney Princess"
+    },
+    {
+      "id": "tiana",
+      "file": "tiana.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/ct_princess_tiana_3497_e9644c85.jpeg?region=0,0,800,800&width=640",
+      "source": "https://princess.disney.com/tiana",
+      "alt": "Tiana — Disney Princess"
+    },
+    {
+      "id": "princess-world",
+      "file": "princess-world.webp",
+      "url": "https://lumiere-a.akamaihd.net/v1/images/hb_disneyprincess_createyourworldcampaignportal_3497_v2_c34b141e.jpeg?region=0,0,2048,878&width=1440",
+      "source": "https://princess.disney.com/",
+      "alt": "Tiana, Rapunzel, Moana, Ariel, Belle và Mulan — Disney Princess"
+    }
+  ]
+}

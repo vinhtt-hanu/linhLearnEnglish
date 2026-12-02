@@ -41,7 +41,7 @@ window.BookPage = (() => {
     const done = ordered().filter(r => Store.get().road[r.key]).length;
     const last = Store.get().settings.bookLast;
     const current = ROADMAP.find(r => r.key === last?.key);
-    root.innerHTML = `<div class="side-char">${IMG.cast.ponyMint}</div><h1>📘 Học với sách</h1>
+    root.innerHTML = `<div class="side-char">${IMG.cast.belle}</div><h1>📘 Học với sách</h1>
       <p class="muted">Pass the TOEIC Test – Introductory Course · ${ordered().length} mục · 428 trang sách.</p>
       <div class="card book-welcome"><b>Sách đã có sẵn. Chọn bài để bắt đầu học.</b>
         <p class="small muted">Đề và phần trả lời ở cùng màn hình. Chọn bài, nghe audio nếu có, rồi nộp để xem điểm và ôn câu sai. Có ${BOOK_STUDY.groups.length} bài tập với ${BOOK_STUDY.groups.reduce((n,g)=>n+g.answers.length,0).toLocaleString('vi-VN')} đáp án được chấm trên web.</p>
